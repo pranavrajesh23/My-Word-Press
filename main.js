@@ -313,14 +313,15 @@ class Insert extends Basic {
     this.imgLocalBtn = document.getElementById(imgLocalBtnId);
     this.imgUploadInput = document.getElementById(imgUploadInputId);
 
+    this.tableModal = document.getElementById("tableModal");
+    this.rowsInput = document.getElementById("tableRows");
+    this.colsInput = document.getElementById("tableCols");
+    this.insertConfirm = document.getElementById("insertTableConfirm");
+    this.closeModal = document.getElementById("closeTableModal");
+
     this.initEvents();
   }
-
-  // === Insert Table ===
-  insertTable() {
-    const rows = parseInt(prompt("Enter number of rows:", 2));
-    const cols = parseInt(prompt("Enter number of columns:", 2));
-
+insertTable(rows, cols) {
     if (rows > 0 && cols > 0) {
       let table = "<table border='1' style='border-collapse:collapse; margin:10px 0;'>";
       for (let r = 0; r < rows; r++) {
@@ -334,9 +335,29 @@ class Insert extends Basic {
 
       this.contentDiv.focus();
       document.execCommand("insertHTML", false, table);
-      // this.setupresizer(table);
     }
   }
+  // === Insert Table ===
+  // insertTable() {
+  //   const rows = parseInt(prompt("Enter number of rows:", 2));
+  //   const cols = parseInt(prompt("Enter number of columns:", 2));
+
+  //   if (rows > 0 && cols > 0) {
+  //     let table = "<table border='1' style='border-collapse:collapse; margin:10px 0;'>";
+  //     for (let r = 0; r < rows; r++) {
+  //       table += "<tr>";
+  //       for (let c = 0; c < cols; c++) {
+  //         table += "<td style='padding:8px; min-width:80px; text-align:center;'>Cell</td>";
+  //       }
+  //       table += "</tr>";
+  //     }
+  //     table += "</table>";
+
+  //     this.contentDiv.focus();
+  //     document.execCommand("insertHTML", false, table);
+  //     // this.setupresizer(table);
+  //   }
+  // }
 
   // === Insert Image from URL ===
   insertImageFromURL() {
@@ -533,22 +554,53 @@ bindResizingAndDragging() {
     sel.removeAllRanges();
     sel.addRange(range);
   }
-
-  // === Setup All Events ===
   initEvents() {
-    // Insert table
-    this.tableBtn.addEventListener("click", () => this.insertTable());
+    // open modal
+    this.tableBtn.addEventListener("click", () => {
+      this.tableModal.style.display = "block";
+    });
 
-    // Insert image from URL
+    // confirm insert
+    this.insertConfirm.addEventListener("click", () => {
+      const rows = parseInt(this.rowsInput.value) || 2;
+      const cols = parseInt(this.colsInput.value) || 2;
+      this.insertTable(rows, cols);
+      this.tableModal.style.display = "none";
+    });
+
+    // close modal
+    this.closeModal.addEventListener("click", () => {
+      this.tableModal.style.display = "none";
+    });
+
+    // also close if clicking outside the modal
+    window.addEventListener("click", (e) => {
+      if (e.target === this.tableModal) {
+        this.tableModal.style.display = "none";
+      }
+    });
+
+    // image events remain same
     this.imgUrlBtn.addEventListener("click", () => this.insertImageFromURL());
-
-    // Open file dialog
     this.imgLocalBtn.addEventListener("click", () => this.imgUploadInput.click());
-
-    // Handle file upload
     this.imgUploadInput.addEventListener("change", (e) => this.insertImageFromFile(e.target.files[0]));
   }
 }
+  // === Setup All Events ===
+  // initEvents() {
+  //   // Insert table
+  //   this.tableBtn.addEventListener("click", () => this.insertTable());
+
+  //   // Insert image from URL
+  //   this.imgUrlBtn.addEventListener("click", () => this.insertImageFromURL());
+
+  //   // Open file dialog
+  //   this.imgLocalBtn.addEventListener("click", () => this.imgUploadInput.click());
+
+  //   // Handle file upload
+  //   this.imgUploadInput.addEventListener("change", (e) => this.insertImageFromFile(e.target.files[0]));
+  // }
+
 
 class Formatting extends Basic {
   constructor(titleId, authorId, contentId, fontSelectId) {
